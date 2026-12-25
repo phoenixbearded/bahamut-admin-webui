@@ -4,6 +4,54 @@ The CSS is baked into the image. Every style change needs: edit, build, copy, lo
 
 Run all commands from the folder that **contains** `webui/`, unless noted.
 
+## Screenshots
+
+The Changed page lists every setting that differs from its default.
+
+![Changed page](docs/screenshots/changed.png)
+
+<details>
+<summary>Player & combat</summary>
+
+![Player & combat page](docs/screenshots/player.png)
+
+</details>
+
+<details>
+<summary>Monsters</summary>
+
+![Monsters page](docs/screenshots/monsters.png)
+
+</details>
+
+<details>
+<summary>Notorious monsters</summary>
+
+![Notorious monsters page](docs/screenshots/notorious-monsters.png)
+
+</details>
+
+<details>
+<summary>Movement & travel</summary>
+
+![Movement & travel page](docs/screenshots/movement.png)
+
+</details>
+
+<details>
+<summary>World & rules</summary>
+
+![World & rules page](docs/screenshots/world.png)
+
+</details>
+
+<details>
+<summary>Accounts & services</summary>
+
+![Accounts & services page](docs/screenshots/accounts.png)
+
+</details>
+
 ## 1. Change the style
 
 Almost everything is in `webui/app/style.css`. Back it up first:
