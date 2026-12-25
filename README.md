@@ -1,5 +1,10 @@
 # Bahamut web UI: restyle, build and deploy
 
+This project is built to work alongside https://github.com/BahamutXIV/bahamut, credit goes to @swstegall
+@rubymatrix
+@AuroraFlare
+@Aeshur
+
 The CSS is baked into the image. Every style change needs: edit, build, copy, load, recreate.
 
 Run all commands from the folder that **contains** `webui/`, unless noted.
