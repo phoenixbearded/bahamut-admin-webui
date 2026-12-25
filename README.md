@@ -170,6 +170,6 @@ Then repeat steps 4 to 6.
 |---|---|
 | Old look after deploy | Container not recreated, or image not loaded on the NAS |
 | `npm ci` fails in the build | `package-lock.json` does not match `package.json` |
-| `Permission denied` when saving | `settings/` is not writable by 1026:100 |
+| `Permission denied` when saving | `settings/` is not writable by 1000:100 |
 | Page will not load | Check `docker logs ffxiv-bahamut-webui-1` |
 | Saved but no change in game | Read the timing label; some need a relog or restart |
