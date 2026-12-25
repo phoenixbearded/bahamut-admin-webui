@@ -1,0 +1,170 @@
+x-db-env: &db-env
+  BAHAMUT_NETWORK_SQL_HOST: mariadb
+  BAHAMUT_NETWORK_SQL_PORT: "3306"
+  BAHAMUT_NETWORK_SQL_LOGIN: bahamutadmin
+  BAHAMUT_NETWORK_SQL_PASSWORD: ${BAHAMUT_NETWORK_SQL_PASSWORD}
+  BAHAMUT_NETWORK_SQL_DATABASE: bahamutdb
+
+x-service-env: &service-env
+  <<: *db-env
+  BAHAMUT_BIND_HOST: "0.0.0.0"
+  BAHAMUT_MAIN_SERVER_NAME:
+  BAHAMUT_MAIN_SERVER_MESSAGE:
+  BAHAMUT_LOBBY_NEW_CHARACTER_GM_LEVEL_5:
+  BAHAMUT_MAIN_UNENDING_JOURNEY_UNLOCKED:
+
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: ${BAHAMUT_DB_ROOT_PASSWORD}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: bahamutdb
+      MARIADB_USER: bahamutadmin
+      MARIADB_PASSWORD: ${BAHAMUT_NETWORK_SQL_PASSWORD}
+    volumes:
+      - ${STACK_PATH}/bahamut/db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 180s
+    restart: unless-stopped
+
+  # Copies the defaults out of the image on every deploy, so they match its version.
+  settings-init:
+    image: bahamut-tools:latest
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir -p /host-settings/default &&
+        cp /app/settings/default/*.lua /host-settings/default/ &&
+        chown -R ${PUID:-1026}:${PGID:-100} /host-settings &&
+        chmod -R u+rwX,go+rX /host-settings
+    volumes:
+      - ${STACK_PATH}/bahamut/settings:/host-settings
+    network_mode: none
+    restart: "no"
+
+  db-init:
+    image: bahamut-tools:latest
+    environment:
+      <<: *db-env
+      PYTHONUNBUFFERED: "1"
+    command: ["python3", "tools/dbtool.py", "setup", "--if-empty"]
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    restart: "no"
+
+  tools:
+    image: bahamut-tools:latest
+    environment:
+      <<: *db-env
+    profiles: ["tools"]
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  auth:
+    image: bahamut-auth:latest
+    environment:
+      <<: *service-env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ${STACK_PATH}/bahamut/logs:/app/logs
+      - ${STACK_PATH}/bahamut/settings:/app/settings:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      settings-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  lobby:
+    image: bahamut-lobby:latest
+    environment:
+      <<: *service-env
+    ports:
+      - "54994:54994"
+    volumes:
+      - ${STACK_PATH}/bahamut/logs:/app/logs
+      - ${STACK_PATH}/bahamut/settings:/app/settings:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      settings-init:
+        condition: service_completed_successfully
+      auth:
+        condition: service_started
+    restart: unless-stopped
+
+  world:
+    image: bahamut-world:latest
+    environment:
+      <<: *service-env
+      BAHAMUT_NETWORK_ZMQ_IP: "0.0.0.0"
+    ports:
+      - "54992:54992"
+    volumes:
+      - ${STACK_PATH}/bahamut/logs:/app/logs
+      - ${STACK_PATH}/bahamut/settings:/app/settings:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      settings-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  map:
+    image: bahamut-map:latest
+    environment:
+      <<: *service-env
+      BAHAMUT_NETWORK_ZMQ_IP: world
+      BAHAMUT_LUA_HOT_RELOAD: "1"
+    volumes:
+      - ${STACK_PATH}/bahamut/logs:/app/logs
+      - ${STACK_PATH}/bahamut/settings:/app/settings:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+      settings-init:
+        condition: service_completed_successfully
+      world:
+        condition: service_started
+    restart: unless-stopped
+
+  webui:
+    image: bahamut-webui:latest
+    pull_policy: never
+    user: "${PUID:-1026}:${PGID:-100}"
+    init: true
+    environment:
+      WEBUI_PASSWORD: ${WEBUI_PASSWORD:?set WEBUI_PASSWORD}
+    volumes:
+      - ${STACK_PATH}/bahamut/settings:/settings
+    ports:
+      - "${HOST_IP:?set HOST_IP}:8090:8090"
+    networks: [webui]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      settings-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+networks:
+  default:
+  webui:
