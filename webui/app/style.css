@@ -1,0 +1,69 @@
+:root {
+  color-scheme: dark;
+  --night: #10142a; --panel: #1a2040; --line: #38406b;
+  --ivory: #ece7d8; --muted: #a6a9c4; --gold: #d8b46a; --aether: #6fd3e8;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ivory); font: 15px/1.5 system-ui, sans-serif;
+  background: radial-gradient(90rem 30rem at 50% -8rem, #27336b, transparent 70%), var(--night);
+}
+main { max-width: 74rem; margin: auto; padding: 1.5rem 1rem 3rem; }
+h1 { font: 400 2.4rem/1.2 Marcellus, Georgia, serif; color: var(--gold); margin: 0 0 1rem; }
+.bar {
+  position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center;
+  padding: .75rem 0; margin-bottom: 1rem; background: var(--night); border-bottom: 1px solid var(--gold);
+}
+nav { display: flex; flex-wrap: wrap; gap: .25rem; width: 100%; }
+nav a { font-family: Marcellus, Georgia, serif; padding: .4rem .8rem; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+nav a:hover { color: var(--ivory); }
+nav a[aria-current] { color: var(--gold); border-color: var(--gold); background: var(--panel); }
+input, select, button { font: inherit; color: var(--ivory); background: var(--night); border: 1px solid var(--line); border-radius: 4px; padding: .3rem .6rem; }
+button { cursor: pointer; background: transparent; }
+button:hover { border-color: var(--gold); color: var(--gold); }
+:focus-visible { outline: 2px solid var(--aether); outline-offset: 2px; }
+[role=status] { color: var(--aether); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .9rem; }
+.card { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }
+.card strong { font: 400 1.1rem/1.3 Marcellus, Georgia, serif; padding-right: 1.2rem; }
+/* A lit crystal marks a setting that differs from its default. */
+.card.changed { border-color: var(--aether); box-shadow: 0 0 14px #6fd3e833; }
+.card.changed::after { content: ""; position: absolute; top: 1.2rem; right: 1rem; width: .6rem; height: .6rem; transform: rotate(45deg); background: var(--aether); box-shadow: 0 0 8px var(--aether); }
+.when { align-self: flex-start; font-size: .8rem; color: var(--gold); }
+small { color: var(--muted); }
+.side { display: flex; align-items: center; gap: .5rem; margin-top: auto; padding-top: .5rem; }
+input[type=number] { width: 6rem; }
+input[role=switch] { appearance: none; position: relative; width: 2.8rem; height: 1.5rem; padding: 0; border-radius: 1rem; cursor: pointer; }
+input[role=switch]::before { content: ""; position: absolute; top: 3px; left: 3px; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+input[role=switch]:checked { background: #1d5866; border-color: var(--aether); }
+input[role=switch]:checked::before { transform: translateX(1.3rem); background: var(--ivory); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 40rem) { .bar { position: static; } }
+
+/* Jewel theme: each page has its own gem color. */
+:root { --night: #1b1140; --panel: #271a57; --line: #54429a; --ivory: #fff8e7; --muted: #cfc4f0; --gold: #ffd166; --aether: #5cf2e3; --gem: #ffd166; }
+[data-tab=changed], [data-tab=search] { --gem: #5cf2e3; }
+[data-tab=player] { --gem: #6fb8ff; }
+[data-tab=mobs] { --gem: #63e6a0; }
+[data-tab=nm] { --gem: #ff6b8b; }
+[data-tab=travel] { --gem: #ffa552; }
+[data-tab=world] { --gem: #d58bff; }
+[data-tab=services] { --gem: #ffd166; }
+body {
+  background:
+    radial-gradient(50rem 28rem at 0% 0%, #7b2ff7aa, transparent 70%),
+    radial-gradient(50rem 28rem at 100% 10%, #f7258588, transparent 70%),
+    radial-gradient(60rem 30rem at 50% 100%, #0096c777, transparent 70%),
+    var(--night) fixed;
+}
+h1 { color: var(--gold); text-shadow: 0 0 18px #f72585aa; }
+.bar { border-bottom-color: var(--gem); }
+nav a { color: var(--gem); border-radius: 6px 6px 0 0; }
+nav a:hover { background: #ffffff14; color: var(--gem); }
+nav a[aria-current] { color: var(--night); background: var(--gem); border-color: var(--gem); }
+.card { border-top: 4px solid var(--gem); background: linear-gradient(160deg, color-mix(in srgb, var(--gem) 22%, var(--panel)), var(--panel) 65%); }
+.card strong { color: var(--gem); }
+.card.changed { border-color: var(--gem); box-shadow: 0 0 18px color-mix(in srgb, var(--gem) 55%, transparent); }
+.card.changed::after { background: var(--gem); box-shadow: 0 0 10px var(--gem); }
+.when { color: var(--ivory); }
+input[role=switch]:checked { background: color-mix(in srgb, var(--gem) 60%, var(--night)); border-color: var(--gem); }
